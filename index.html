@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ProposalPro — Gerador de Propostas Comerciais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --ink:       #0e0e12;
+  --ink-2:     #1c1c24;
+  --ink-3:     #2e2e3a;
+  --surface:   #f6f5f2;
+  --paper:     #ffffff;
+  --border:    #e4e2dd;
+  --muted:     #8a8780;
+  --text:      #1c1c24;
+  --amber:     #d97b0a;
+  --amber-lt:  #fef3e2;
+  --amber-2:   #f59e1b;
+  --teal:      #0d7377;
+  --teal-lt:   #e6f4f5;
+  --red:       #c0392b;
+  --green:     #1a6b3c;
+  --green-lt:  #e8f5ee;
+  --r:         14px;
+  --r-lg:      22px;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,.06),0 2px 10px rgba(0,0,0,.04);
+  --shadow:    0 4px 20px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.06);
+  --ff-serif:  'Instrument Serif', Georgia, serif;
+  --ff-sans:   'Outfit', sans-serif;
+  --transition: .22s cubic-bezier(.4,0,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--ff-sans);
+  background:var(--surface);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Grain overlay sutil */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* ═══════════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════════ */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(246,245,242,.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+  animation:slideDown .4s ease both;
+}
+
+@keyframes slideDown{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-weight:800;font-size:1.05rem;color:var(--ink);letter-spacing:-.3px;
+}
+
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;
+  background:var(--ink);
+  display:grid;place-items:center;
+  color:#fff;font-size:15px;
+}
+
+.brand em{color:var(--amber);font-style:normal}
+
+.topbar-right{display:flex;align-items:center;gap:10px}
+
+/* ═══════════════════════════════════════════════
+   BOTÕES GLOBAIS
+═══════════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:var(--ff-sans);font-size:.82rem;font-weight:600;
+  border-radius:10px;padding:9px 16px;cursor:pointer;
+  border:1px solid transparent;
+  transition:all var(--transition);white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+
+.btn-ghost{
+  background:transparent;border-color:var(--border);color:var(--muted);
+}
+.btn-ghost:hover{border-color:var(--ink-3);color:var(--ink)}
+
+.btn-ink{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+  box-shadow:0 2px 8px rgba(14,14,18,.25);
+}
+.btn-ink:hover{background:var(--ink-2);box-shadow:0 4px 14px rgba(14,14,18,.35)}
+
+.btn-amber{
+  background:linear-gradient(135deg,var(--amber),var(--amber-2));
+  border-color:var(--amber);color:#fff;
+  box-shadow:0 3px 12px rgba(217,123,10,.35);
+}
+.btn-amber:hover{box-shadow:0 5px 18px rgba(217,123,10,.45);transform:translateY(-1px)}
+
+.btn-lg{padding:13px 28px;font-size:.95rem;border-radius:13px}
+.btn-full{width:100%;justify-content:center}
+
+.btn-icon{
+  width:36px;height:36px;padding:0;border-radius:9px;justify-content:center;
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-size:15px;
+}
+.btn-icon:hover{border-color:var(--ink-3);color:var(--ink);background:var(--paper)}
+
+/* ═══════════════════════════════════════════════
+   LAYOUT PRINCIPAL
+═══════════════════════════════════════════════ */
+.app-layout{
+  display:grid;
+  grid-template-columns:420px 1fr;
+  min-height:calc(100vh - 58px);
+  position:relative;z-index:1;
+}
+
+/* ═══════════════════════════════════════════════
+   PAINEL ESQUERDO — FORMULÁRIO
+═══════════════════════════════════════════════ */
+.form-panel{
+  background:var(--paper);
+  border-right:1px solid var(--border);
+  padding:28px;
+  position:sticky;top:58px;height:calc(100vh - 58px);
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:0;
+}
+
+.form-panel::-webkit-scrollbar{width:4px}
+.form-panel::-webkit-scrollbar-track{background:transparent}
+.form-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.panel-header{
+  margin-bottom:24px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+
+.panel-title{
+  font-family:var(--ff-serif);
+  font-size:1.45rem;color:var(--ink);
+  line-height:1.2;margin-bottom:6px;
+}
+
+.panel-subtitle{font-size:.8rem;color:var(--muted);font-weight:400}
+
+/* Grupo de campos */
+.field-group{margin-bottom:20px}
+
+.field-section{
+  font-size:.68rem;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:14px;margin-top:28px;
+  display:flex;align-items:center;gap:8px;
+}
+.field-section::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.field{margin-bottom:12px}
+
+.field label{
+  display:block;font-size:.78rem;font-weight:600;
+  color:var(--ink-3);margin-bottom:5px;
+}
+
+.field input,
+.field select,
+.field textarea{
+  width:100%;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  color:var(--text);
+  font-family:var(--ff-sans);font-size:.875rem;
+  padding:10px 13px;outline:none;
+  transition:border-color var(--transition),box-shadow var(--transition),background var(--transition);
+  resize:none;
+  appearance:none;
+}
+
+.field input::placeholder,
+.field textarea::placeholder{color:#b8b5b0}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color:var(--ink);
+  background:var(--paper);
+  box-shadow:0 0 0 3px rgba(14,14,18,.07);
+}
+
+.field select{
+  cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:32px;
+}
+
+.field textarea{min-height:80px;line-height:1.6}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Modo rápido toggle */
+.quick-toggle{
+  display:flex;align-items:center;gap:10px;
+  background:var(--amber-lt);border:1.5px solid #fde5b0;
+  border-radius:10px;padding:11px 14px;cursor:pointer;
+  margin-bottom:20px;transition:all var(--transition);
+}
+.quick-toggle:hover{border-color:var(--amber)}
+.quick-toggle .qt-icon{font-size:18px}
+.quick-toggle .qt-text{flex:1}
+.quick-toggle .qt-label{font-size:.83rem;font-weight:700;color:var(--amber)}
+.quick-toggle .qt-sub{font-size:.72rem;color:#b8860b;margin-top:1px}
+.qt-switch{
+  width:38px;height:22px;border-radius:11px;
+  background:var(--border);position:relative;
+  transition:background var(--transition);flex-shrink:0;
+}
+.qt-switch::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform var(--transition);
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.quick-toggle.active .qt-switch{background:var(--amber)}
+.quick-toggle.active .qt-switch::after{transform:translateX(16px)}
+
+/* Ações do formulário */
+.form-actions{
+  margin-top:auto;padding-top:24px;
+  border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:10px;
+}
+
+/* ═══════════════════════════════════════════════
+   PAINEL DIREITO — PREVIEW
+═══════════════════════════════════════════════ */
+.preview-panel{
+  padding:32px;
+  display:flex;flex-direction:column;gap:24px;
+}
+
+.preview-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+
+.preview-title{
+  font-family:var(--ff-serif);font-size:1.3rem;color:var(--ink);
+}
+
+.preview-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ═══════════════════════════════════════════════
+   ESTADO VAZIO
+═══════════════════════════════════════════════ */
+.empty-state{
+  flex:1;
+  background:var(--paper);
+  border:2px dashed var(--border);
+  border-radius:var(--r-lg);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;text-align:center;
+  padding:60px 40px;
+  animation:fadeIn .5s ease both;
+}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.empty-icon{
+  width:72px;height:72px;border-radius:20px;
+  background:linear-gradient(135deg,var(--surface),var(--border));
+  display:grid;place-items:center;font-size:32px;
+}
+
+.empty-state h3{
+  font-family:var(--ff-serif);font-size:1.5rem;color:var(--ink);
+}
+
+.empty-state p{
+  font-size:.875rem;color:var(--muted);max-width:300px;line-height:1.65;
+}
+
+.empty-steps{
+  display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center;
+}
+
+.empty-step{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;
+  font-size:.77rem;font-weight:600;color:var(--ink-3);
+  display:flex;align-items:center;gap:6px;
+}
+
+.step-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--ink);color:#fff;
+  font-size:.68rem;font-weight:700;
+  display:grid;place-items:center;
+}
+
+/* ═══════════════════════════════════════════════
+   LOADING OVERLAY
+═══════════════════════════════════════════════ */
+.loading-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(246,245,242,.85);
+  backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s;
+}
+.loading-overlay.show{opacity:1;pointer-events:all}
+
+.loading-ring{
+  width:52px;height:52px;
+  border:3px solid var(--border);
+  border-top-color:var(--ink);
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.loading-text{font-weight:600;color:var(--ink);font-size:.9rem}
+.loading-sub{font-size:.78rem;color:var(--muted)}
+
+/* ═══════════════════════════════════════════════
+   PROPOSTA — DOCUMENTO VISUAL
+═══════════════════════════════════════════════ */
+.proposal-doc{
+  background:var(--paper);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  animation:propIn .5s cubic-bezier(.4,0,.2,1) both;
+  border:1px solid var(--border);
+}
+
+@keyframes propIn{
+  from{opacity:0;transform:translateY(16px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* ----- CAPA ----- */
+.prop-cover{
+  background:var(--ink);
+  color:#fff;
+  padding:56px 60px 52px;
+  position:relative;overflow:hidden;
+}
+
+/* Círculos decorativos na capa */
+.prop-cover::before{
+  content:'';
+  position:absolute;top:-100px;right:-100px;
+  width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,123,10,.18) 0%,transparent 70%);
+}
+.prop-cover::after{
+  content:'';
+  position:absolute;bottom:-80px;left:-60px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(13,115,119,.15) 0%,transparent 70%);
+}
+
+.cover-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:5px 13px;
+  font-size:.7rem;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(255,255,255,.65);
+  margin-bottom:28px;
+}
+
+.cover-headline{
+  font-family:var(--ff-serif);
+  font-size:2.8rem;font-weight:400;
+  line-height:1.12;margin-bottom:10px;
+}
+
+.cover-headline em{
+  font-style:italic;color:var(--amber-2);
+}
+
+.cover-sub{
+  font-size:.9rem;color:rgba(255,255,255,.5);
+  font-weight:300;margin-bottom:40px;max-width:480px;line-height:1.6;
+}
+
+.cover-meta-grid{
+  display:grid;grid-template-columns:repeat(4,auto);
+  gap:32px;position:relative;z-index:1;
+}
+
+.cover-meta-item{}
+.cover-meta-label{
+  font-size:.65rem;font-weight:700;letter-spacing:1.4px;
+  text-transform:uppercase;color:rgba(255,255,255,.35);
+  margin-bottom:4px;
+}
+.cover-meta-value{
+  font-size:.9rem;font-weight:600;color:#fff;
+}
+
+.cover-divider{
+  height:1px;background:rgba(255,255,255,.1);
+  margin:32px 0;position:relative;z-index:1;
+}
+
+.cover-sender{
+  display:flex;align-items:center;gap:12px;
+  position:relative;z-index:1;
+}
+
+.sender-avatar{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),var(--amber-2));
+  display:grid;place-items:center;
+  font-weight:700;font-size:1rem;color:#fff;
+  flex-shrink:0;
+}
+
+.sender-info{}
+.sender-label{font-size:.68rem;color:rgba(255,255,255,.35);font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+.sender-name{font-size:.92rem;font-weight:600;color:#fff}
+
+/* ----- CORPO DA PROPOSTA ----- */
+.prop-body{padding:52px 60px;display:flex;flex-direction:column;gap:48px}
+
+/* Seção genérica */
+.prop-section{}
+
+.section-eyebrow{
+  display:flex;align-items:center;gap:10px;
+  font-size:.68rem;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:18px;
+}
+.section-eyebrow::before{
+  content:'';width:24px;height:2px;
+  background:linear-gradient(90deg,var(--amber),transparent);
+  flex-shrink:0;
+}
+
+.section-heading{
+  font-family:var(--ff-serif);
+  font-size:1.8rem;line-height:1.2;
+  color:var(--ink);margin-bottom:14px;
+}
+
+.section-heading span{
+  color:var(--amber);border-bottom:2px solid #fde5b0;
+}
+
+.section-body{
+  font-size:.92rem;color:#4a4a5a;line-height:1.78;
+}
+
+.section-body p{margin-bottom:.9em}
+.section-body p:last-child{margin-bottom:0}
+
+/* Bloco de problema */
+.problem-block{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:4px solid var(--amber);
+  border-radius:0 12px 12px 0;
+  padding:20px 22px;
+  margin-top:20px;
+}
+
+.problem-block p{
+  font-size:.9rem;color:var(--ink-3);line-height:1.7;font-style:italic;
+}
+
+/* Lista de benefícios */
+.benefits-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;margin-top:4px;
+}
+
+.benefit-item{
+  background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;
+  display:flex;align-items:flex-start;gap:12px;
+  transition:border-color var(--transition),box-shadow var(--transition);
+}
+
+.benefit-item:hover{
+  border-color:var(--amber);
+  box-shadow:var(--shadow-sm);
+}
+
+.benefit-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--amber-lt);
+  display:grid;place-items:center;
+  font-size:17px;flex-shrink:0;
+}
+
+.benefit-text{}
+.benefit-title{font-size:.85rem;font-weight:700;color:var(--ink);margin-bottom:3px}
+.benefit-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* Bloco de preço — DESTAQUE MÁXIMO */
+.price-block{
+  background:var(--ink);
+  border-radius:var(--r-lg);
+  padding:40px 48px;
+  color:#fff;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:24px;
+}
+
+.price-block::before{
+  content:'';position:absolute;
+  top:-80px;right:-80px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,123,10,.2),transparent 70%);
+}
+
+.price-left{}
+.price-label{
+  font-size:.7rem;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgba(255,255,255,.4);
+  margin-bottom:6px;
+}
+
+.price-value{
+  font-family:var(--ff-serif);
+  font-size:3.2rem;font-weight:400;
+  color:var(--amber-2);line-height:1;
+  margin-bottom:6px;
+}
+
+.price-note{
+  font-size:.78rem;color:rgba(255,255,255,.4);
+}
+
+.price-right{
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;z-index:1;
+}
+
+.price-badge{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;padding:10px 16px;
+  font-size:.8rem;color:rgba(255,255,255,.75);
+  display:flex;align-items:center;gap:8px;
+}
+
+.price-badge-icon{font-size:15px}
+
+/* Prazo */
+.deadline-block{
+  background:var(--teal-lt);
+  border:1.5px solid #b2d8da;
+  border-radius:12px;
+  padding:20px 22px;
+  display:flex;align-items:center;gap:16px;
+}
+
+.deadline-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--teal);
+  display:grid;place-items:center;
+  font-size:20px;flex-shrink:0;
+}
+
+.deadline-text{}
+.deadline-label{font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.deadline-value{font-size:1.05rem;font-weight:700;color:var(--ink)}
+.deadline-sub{font-size:.78rem;color:#3d9ea3;margin-top:2px}
+
+/* CTA Final */
+.cta-block{
+  background:linear-gradient(135deg,#1a1a24,#2e2e3e);
+  border-radius:var(--r-lg);
+  padding:44px 52px;
+  color:#fff;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+
+.cta-block::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(217,123,10,.12),transparent 60%);
+}
+
+.cta-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(217,123,10,.15);border:1px solid rgba(217,123,10,.3);
+  border-radius:20px;padding:5px 14px;
+  font-size:.7rem;font-weight:700;letter-spacing:1px;
+  color:var(--amber-2);text-transform:uppercase;margin-bottom:20px;
+  position:relative;z-index:1;
+}
+
+.cta-heading{
+  font-family:var(--ff-serif);font-size:2rem;
+  line-height:1.2;color:#fff;margin-bottom:12px;
+  position:relative;z-index:1;
+}
+
+.cta-heading em{font-style:italic;color:var(--amber-2)}
+
+.cta-text{
+  font-size:.88rem;color:rgba(255,255,255,.55);
+  line-height:1.7;max-width:460px;margin:0 auto 28px;
+  position:relative;z-index:1;
+}
+
+.cta-steps{
+  display:flex;justify-content:center;gap:20px;
+  flex-wrap:wrap;margin-bottom:28px;
+  position:relative;z-index:1;
+}
+
+.cta-step{
+  display:flex;align-items:center;gap:8px;
+  font-size:.82rem;font-weight:600;color:rgba(255,255,255,.7);
+}
+
+.cta-step-dot{
+  width:26px;height:26px;border-radius:50%;
+  background:var(--amber);
+  color:var(--ink);font-size:.72rem;font-weight:800;
+  display:grid;place-items:center;flex-shrink:0;
+}
+
+.cta-urgency{
+  background:rgba(217,123,10,.12);border:1px solid rgba(217,123,10,.25);
+  border-radius:10px;padding:12px 20px;
+  font-size:.82rem;color:var(--amber-2);font-weight:600;
+  display:inline-flex;align-items:center;gap:8px;
+  position:relative;z-index:1;
+}
+
+/* Footer da proposta */
+.prop-footer{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:22px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+
+.footer-brand{
+  font-weight:700;font-size:.85rem;color:var(--muted);
+}
+.footer-brand em{font-style:normal;color:var(--amber)}
+
+.footer-validity{
+  font-size:.78rem;color:var(--muted);
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ═══════════════════════════════════════════════
+   EDITABILIDADE
+═══════════════════════════════════════════════ */
+[contenteditable="true"]{
+  outline:none;
+  transition:background var(--transition),box-shadow var(--transition);
+  border-radius:4px;
+}
+[contenteditable="true"]:hover{
+  background:rgba(217,123,10,.05);
+}
+[contenteditable="true"]:focus{
+  background:rgba(217,123,10,.08);
+  box-shadow:0 0 0 2px rgba(217,123,10,.3);
+}
+
+.edit-hint{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.7rem;color:var(--amber);font-weight:600;
+  background:var(--amber-lt);border:1px solid #fde5b0;
+  border-radius:6px;padding:3px 8px;
+  margin-left:8px;vertical-align:middle;
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:var(--ink);color:#fff;
+  border-radius:12px;padding:12px 22px;
+  font-size:.84rem;font-weight:500;
+  box-shadow:var(--shadow-lg);
+  z-index:999;opacity:0;
+  transition:opacity .25s,transform .25s;
+  display:flex;align-items:center;gap:8px;
+  pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#ccc}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVO
+═══════════════════════════════════════════════ */
+@media(max-width:900px){
+  .app-layout{grid-template-columns:1fr}
+  .form-panel{position:relative;top:0;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .cover-meta-grid{grid-template-columns:1fr 1fr;gap:18px}
+  .benefits-grid{grid-template-columns:1fr}
+  .prop-cover{padding:36px 28px}
+  .prop-body{padding:36px 28px;gap:36px}
+  .prop-footer{padding:20px 28px}
+  .price-block{padding:28px 28px;flex-direction:column}
+  .cta-block{padding:32px 28px}
+  .cover-headline{font-size:2rem}
+}
+
+@media(max-width:520px){
+  .topbar{padding:0 16px}
+  .preview-panel{padding:16px}
+  .form-panel{padding:20px}
+  .cover-meta-grid{grid-template-columns:1fr}
+  .cta-steps{flex-direction:column;align-items:center}
+  .preview-actions{flex-wrap:wrap}
+  .price-value{font-size:2.4rem}
+}
+
+/* ═══════════════════════════════════════════════
+   PRINT / PDF
+═══════════════════════════════════════════════ */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff!important}
+  body::before{display:none}
+  .topbar,.form-panel,.preview-topbar,.loading-overlay,.toast,.edit-hint{display:none!important}
+  .app-layout{display:block}
+  .preview-panel{padding:0}
+  .proposal-doc{border-radius:0;box-shadow:none;border:none}
+  .prop-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .benefit-item:hover{border-color:var(--border);box-shadow:none}
+  [contenteditable]{box-shadow:none!important;background:transparent!important}
+  .prop-body{gap:32px}
+  .cta-block{break-inside:avoid}
+  .price-block{break-inside:avoid}
+  @page{margin:0;size:A4}
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ═══ LOADING OVERLAY ═══ -->
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-ring"></div>
+  <div class="loading-text">Gerando sua proposta…</div>
+  <div class="loading-sub">Criando textos persuasivos para o seu cliente</div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══ TOPBAR ═══ -->
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">✦</div>
+    Proposal<em>Pro</em>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="resetAll()" title="Limpar tudo">
+      <span>↺</span> Limpar
+    </button>
+  </div>
+</header>
+
+<!-- ═══ LAYOUT ═══ -->
+
+<div class="app-layout">
+
+  <!-- ══ FORMULÁRIO ══ -->
+
+  <aside class="form-panel" id="formPanel">
+
+```
+<div class="panel-header">
+  <div class="panel-title">Criar nova<br/><em style="font-style:italic;color:var(--amber)">proposta</em></div>
+  <div class="panel-subtitle">Preencha os dados e gere em segundos</div>
+</div>
+
+<!-- Modo rápido -->
+<div class="quick-toggle" id="quickToggle" onclick="toggleQuickMode()">
+  <div class="qt-icon">⚡</div>
+  <div class="qt-text">
+    <div class="qt-label">Proposta Rápida</div>
+    <div class="qt-sub">Apenas dados essenciais · Geração instantânea</div>
+  </div>
+  <div class="qt-switch"></div>
+</div>
+
+<!-- SEÇÃO: REMETENTE -->
+<div class="field-section">Quem está enviando</div>
+
+<div class="field">
+  <label>Seu nome / empresa *</label>
+  <input type="text" id="fSender" placeholder="Ex: Agência Impulso"/>
+</div>
+
+<!-- SEÇÃO: CLIENTE -->
+<div class="field-section">Dados do cliente</div>
+
+<div class="field-row">
+  <div class="field">
+    <label>Nome do cliente *</label>
+    <input type="text" id="fClient" placeholder="Ex: Carlos Melo"/>
+  </div>
+  <div class="field">
+    <label>Empresa do cliente *</label>
+    <input type="text" id="fCompany" placeholder="Ex: Barbearia Estilo"/>
+  </div>
+</div>
+
+<!-- SEÇÃO: PROPOSTA -->
+<div class="field-section">Detalhes da proposta</div>
+
+<div class="field">
+  <label>Tipo de serviço *</label>
+  <select id="fService">
+    <option value="">— Selecione —</option>
+    <option value="marketing">📣 Divulgação / Marketing</option>
+    <option value="presenca">🌐 Presença Digital</option>
+    <option value="gestao">📊 Gestão de Clientes</option>
+    <option value="vendas">💰 Aumento de Vendas</option>
+    <option value="atendimento">🤖 Atendimento Automatizado</option>
+    <option value="pacote">🎁 Pacote Personalizado</option>
+  </select>
+</div>
+
+<div class="field-row">
+  <div class="field">
+    <label>Valor (R$) *</label>
+    <input type="text" id="fPrice" placeholder="Ex: 597,00" oninput="formatPrice(this)"/>
+  </div>
+  <div class="field">
+    <label>Prazo de entrega</label>
+    <input type="text" id="fDeadline" placeholder="Ex: 7 dias úteis"/>
+  </div>
+</div>
+
+<div class="field" id="extraField">
+  <label>Diferenciais / o que está incluso</label>
+  <textarea id="fDiferentials" placeholder="Ex: Suporte 30 dias, relatórios mensais, configuração completa..."></textarea>
+</div>
+
+<div class="field" id="validityField">
+  <label>Validade da proposta</label>
+  <input type="text" id="fValidity" placeholder="Ex: 7 dias" value="7 dias"/>
+</div>
+
+<!-- AÇÕES -->
+<div class="form-actions">
+  <button class="btn btn-amber btn-lg btn-full" onclick="generateProposal()">
+    ✦ &nbsp;Gerar Proposta Profissional
+  </button>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="copyProposal()">📋 Copiar</button>
+    <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="exportPDF()">🖨️ PDF</button>
+  </div>
+</div>
+```
+
+  </aside>
+
+  <!-- ══ PREVIEW ══ -->
+
+  <main class="preview-panel" id="previewPanel">
+
+```
+<div class="preview-topbar">
+  <div class="preview-title">Pré-visualização</div>
+  <div class="preview-actions" id="previewActions" style="display:none">
+    <button class="btn btn-ghost" onclick="copyProposal()">📋 Copiar proposta</button>
+    <button class="btn btn-ghost" onclick="exportPDF()">🖨️ Exportar PDF</button>
+    <button class="btn btn-ink" onclick="generateProposal()">↻ Regerar</button>
+  </div>
+</div>
+
+<!-- Estado vazio -->
+<div class="empty-state" id="emptyState">
+  <div class="empty-icon">✦</div>
+  <h3>Sua proposta aparecerá aqui</h3>
+  <p>Preencha os dados ao lado e clique em <strong>"Gerar Proposta"</strong> para criar um documento profissional e persuasivo.</p>
+  <div class="empty-steps">
+    <div class="empty-step"><span class="step-num">1</span> Preencher dados</div>
+    <div class="empty-step"><span class="step-num">2</span> Gerar proposta</div>
+    <div class="empty-step"><span class="step-num">3</span> Enviar ao cliente</div>
+  </div>
+</div>
+
+<!-- Documento da proposta (oculto até gerar) -->
+<div class="proposal-doc" id="proposalDoc" style="display:none">
+
+  <!-- CAPA -->
+  <div class="prop-cover" id="propCover">
+    <div class="cover-tag">✦ Proposta Comercial</div>
+    <div class="cover-headline" id="coverHeadline">Proposta para<br/><em>Empresa</em></div>
+    <div class="cover-sub" id="coverSub">Uma solução pensada para transformar os resultados do seu negócio.</div>
+    <div class="cover-divider"></div>
+    <div class="cover-meta-grid" id="coverMeta"></div>
+    <div class="cover-divider"></div>
+    <div class="cover-sender" id="coverSender"></div>
+  </div>
+
+  <!-- CORPO -->
+  <div class="prop-body">
+
+    <!-- 1. Introdução -->
+    <div class="prop-section" id="secIntro">
+      <div class="section-eyebrow">Sobre esta proposta</div>
+      <div class="section-heading" id="introHeading"></div>
+      <div class="section-body" id="introBody"></div>
+    </div>
+
+    <!-- 2. O Problema -->
+    <div class="prop-section" id="secProblem">
+      <div class="section-eyebrow">O desafio que vamos resolver</div>
+      <div class="section-heading" id="problemHeading"></div>
+      <div class="section-body" id="problemBody"></div>
+      <div class="problem-block" id="problemQuote"></div>
+    </div>
+
+    <!-- 3. A Solução -->
+    <div class="prop-section" id="secSolution">
+      <div class="section-eyebrow">Nossa solução</div>
+      <div class="section-heading" id="solutionHeading"></div>
+      <div class="section-body" id="solutionBody"></div>
+    </div>
+
+    <!-- 4. Benefícios -->
+    <div class="prop-section" id="secBenefits">
+      <div class="section-eyebrow">O que você vai conquistar</div>
+      <div class="section-heading" id="benefitsHeading"></div>
+      <div class="benefits-grid" id="benefitsGrid"></div>
+    </div>
+
+    <!-- 5. Investimento -->
+    <div class="prop-section" id="secPrice">
+      <div class="section-eyebrow">Investimento</div>
+      <div class="price-block">
+        <div class="price-left">
+          <div class="price-label">Valor total da proposta</div>
+          <div class="price-value" id="priceDisplay">R$ —</div>
+          <div class="price-note" id="priceNote">Condições especiais disponíveis</div>
+        </div>
+        <div class="price-right" id="priceBadges"></div>
+      </div>
+    </div>
+
+    <!-- 6. Prazo -->
+    <div class="prop-section" id="secDeadline" style="display:none">
+      <div class="section-eyebrow">Cronograma</div>
+      <div class="deadline-block">
+        <div class="deadline-icon">📅</div>
+        <div class="deadline-text">
+          <div class="deadline-label">Prazo estimado de entrega</div>
+          <div class="deadline-value" id="deadlineDisplay">—</div>
+          <div class="deadline-sub" id="deadlineSub">A partir da aprovação e início do projeto</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Diferenciais extras -->
+    <div class="prop-section" id="secExtras" style="display:none">
+      <div class="section-eyebrow">Tudo incluso nesta proposta</div>
+      <div class="section-heading">Sem surpresas. <span>Tudo entregue.</span></div>
+      <div class="section-body" id="extrasBody"></div>
+    </div>
+
+    <!-- 8. CTA Final -->
+    <div class="cta-block" id="secCta">
+      <div class="cta-tag">🚀 Próximos passos</div>
+      <div class="cta-heading" id="ctaHeading"></div>
+      <div class="cta-text" id="ctaText"></div>
+      <div class="cta-steps">
+        <div class="cta-step"><div class="cta-step-dot">1</div>Aprovação da proposta</div>
+        <div class="cta-step"><div class="cta-step-dot">2</div>Pagamento inicial</div>
+        <div class="cta-step"><div class="cta-step-dot">3</div>Início imediato</div>
+      </div>
+      <div class="cta-urgency" id="ctaUrgency"></div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="prop-footer">
+    <div class="footer-brand">Proposal<em>Pro</em> &nbsp;·&nbsp; Documento gerado profissionalmente</div>
+    <div class="footer-validity" id="footerValidity">
+      <span>⏳</span> <span id="validityText">Válida por 7 dias</span>
+    </div>
+  </div>
+
+</div>
+```
+
+  </main>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   INTELIGÊNCIA DE CONTEÚDO — textos persuasivos por tipo
+═══════════════════════════════════════════════════════════ */
+const CONTENT = {
+  marketing: {
+    coverSub: "Uma estratégia de divulgação que vai colocar seu negócio na frente das pessoas certas — no momento certo.",
+    introHeading: "Chega de depender só de indicação.",
+    introBody: `Seu negócio tem qualidade. Seus clientes gostam. Mas novos clientes não chegam com a consistência que você precisa. O motivo não é falta de produto — é falta de visibilidade estratégica.\n\nEsta proposta foi desenvolvida especialmente para mudar isso.`,
+    problemHeading: "O problema que freia seu crescimento.",
+    problemBody: "Sem uma estratégia de divulgação bem definida, o negócio fica dependente de sorte e boca a boca. Concorrentes que divulgam bem estão conquistando clientes que poderiam ser seus — todos os dias.",
+    problemQuote: "\"A maioria dos negócios locais perde até 60% das vendas potenciais por baixa visibilidade. Não é uma questão de qualidade — é de presença.\"",
+    solutionHeading: "Divulgação inteligente que traz clientes reais.",
+    solutionBody: `Nossa estratégia coloca sua marca diante das pessoas que já procuram pelo que você oferece. Com ações direcionadas, mensagem certa e canais corretos, cada real investido em divulgação multiplica.\n\nNão se trata de postar por postar — mas de atrair, engajar e converter.`,
+    benefitsHeading: "Resultados que você vai ver de verdade.",
+    benefits: [
+      { icon: "📣", title: "Mais visibilidade", desc: "Sua marca alcança quem ainda não te conhece mas precisa de você." },
+      { icon: "🎯", title: "Público certo", desc: "Ações direcionadas para quem tem real interesse no seu serviço." },
+      { icon: "📈", title: "Crescimento constante", desc: "Fluxo contínuo de novos clientes mês a mês." },
+      { icon: "💬", title: "Engajamento real", desc: "Comunicação que gera resposta e aproxima o cliente." },
+      { icon: "💡", title: "Posicionamento forte", desc: "Torna-se referência no seu segmento e região." },
+      { icon: "📊", title: "Resultados mensuráveis", desc: "Você acompanha o que funciona e onde melhorar." },
+    ],
+    priceBadges: ["✅ Estratégia completa", "📅 Relatório mensal", "💬 Suporte direto"],
+    ctaHeading: `Podemos <em>começar ainda hoje.</em>`,
+    ctaText: "Cada dia sem divulgação é um dia que seu concorrente se adianta. A aprovação desta proposta marca o início de uma nova fase para o seu negócio. Estamos prontos para trabalhar por você.",
+    ctaUrgency: "⚡ Proposta com condição especial — válida por tempo limitado",
+    deadlineSub: "Início das ações de divulgação",
+  },
+  presenca: {
+    coverSub: "Uma presença digital sólida que faz seu negócio ser encontrado — e escolhido — por quem realmente importa.",
+    introHeading: "Seu negócio precisa ser encontrado online.",
+    introBody: `Hoje, antes de entrar em qualquer estabelecimento, as pessoas pesquisam na internet. Se o seu negócio não aparece de forma profissional, a primeira impressão já fica com o concorrente.\n\nEsta proposta vai garantir que você seja encontrado — e que o que encontrarem te coloque à frente.`,
+    problemHeading: "A ausência digital custa caro.",
+    problemBody: "Negócios sem presença digital profissional perdem clientes silenciosamente. O consumidor pesquisa, não encontra informação confiável ou não gosta do que vê — e vai para outra opção. E você nem sabe que isso está acontecendo.",
+    problemQuote: "\"Mais de 80% dos consumidores pesquisam online antes de comprar localmente. Não estar bem posicionado é perder vendas todos os dias.\"",
+    solutionHeading: "Presença digital que transmite confiança.",
+    solutionBody: `Vamos construir ou fortalecer sua presença digital com foco em credibilidade, encontrabilidade e conversão. Cada elemento pensado para transformar visitantes em clientes.\n\nDo visual ao conteúdo, cada detalhe vai comunicar profissionalismo e gerar confiança.`,
+    benefitsHeading: "O que você conquista com presença digital de verdade.",
+    benefits: [
+      { icon: "🌐", title: "Encontrado no Google", desc: "Clientes que procuram o que você oferece chegam até você." },
+      { icon: "✅", title: "Credibilidade imediata", desc: "Primeira impressão profissional que transmite confiança." },
+      { icon: "📱", title: "100% responsivo", desc: "Experiência perfeita no celular, onde seu cliente está." },
+      { icon: "📍", title: "Presença local forte", desc: "Destaque no mapa e nas buscas da sua região." },
+      { icon: "💬", title: "Contato fácil", desc: "WhatsApp, formulário e redes integradas num clique." },
+      { icon: "🔒", title: "Segurança e confiança", desc: "Site seguro que transmite profissionalismo total." },
+    ],
+    priceBadges: ["🌐 Tudo configurado", "📱 Mobile first", "⚡ Entrega rápida"],
+    ctaHeading: `Sua presença digital <em>começa agora.</em>`,
+    ctaText: "Cada dia sem presença digital profissional é um dia perdendo clientes para a concorrência. Com a aprovação desta proposta, começamos imediatamente a construir sua autoridade online.",
+    ctaUrgency: "⚡ Disponibilidade limitada — garanta sua vaga nesta semana",
+    deadlineSub: "Para sua presença digital no ar e funcionando",
+  },
+  gestao: {
+    coverSub: "Um sistema de gestão que organiza sua operação, fideliza clientes e abre espaço para você crescer de verdade.",
+    introHeading: "Controle total do seu negócio.",
+    introBody: `Crescer sem organização é como tentar encher um balde furado. Vendas acontecem, mas parte do potencial escapa — por falta de controle, retrabalho ou clientes que se perdem no caminho.\n\nEsta proposta traz a estrutura que seu negócio precisa para crescer de forma sólida e sustentável.`,
+    problemHeading: "Sem gestão, o crescimento tem limite.",
+    problemBody: "Quando o negócio não tem controle claro de clientes, histórico e processos, as decisões ficam na base do feeling. Isso gera perdas que nem aparecem no caixa — mas impactam profundamente no crescimento.",
+    problemQuote: "\"Negócios com gestão estruturada de clientes crescem em média 3x mais rápido do que os que operam no improviso.\"",
+    solutionHeading: "Organização que gera resultado.",
+    solutionBody: `Implantamos um modelo de gestão que coloca ordem no seu negócio sem complicar a rotina. Você passa a ter visibilidade clara, toma decisões com dados reais e seu cliente sente a diferença no atendimento.\n\nMenos retrabalho. Mais resultado.`,
+    benefitsHeading: "Transformações que você vai sentir no dia a dia.",
+    benefits: [
+      { icon: "📊", title: "Visibilidade total", desc: "Saiba exatamente o que acontece no seu negócio, quando quiser." },
+      { icon: "👥", title: "Clientes organizados", desc: "Histórico completo de cada cliente para atender melhor." },
+      { icon: "🔁", title: "Mais retenção", desc: "Estratégias que fazem os clientes voltarem sempre." },
+      { icon: "⏱️", title: "Economia de tempo", desc: "Processos automatizados que eliminam tarefas manuais." },
+      { icon: "💡", title: "Decisões inteligentes", desc: "Relatórios claros para escolhas baseadas em dados." },
+      { icon: "🚀", title: "Escalabilidade", desc: "Base sólida para crescer sem perder qualidade." },
+    ],
+    priceBadges: ["📊 Treinamento incluso", "🔁 Suporte contínuo", "⚡ Implantação rápida"],
+    ctaHeading: `Organização que <em>gera lucro.</em>`,
+    ctaText: "Todo dia sem gestão estruturada é um dia de potencial desperdiçado. Com a aprovação desta proposta, iniciamos a implantação imediatamente — e você começa a sentir os resultados em semanas.",
+    ctaUrgency: "⚡ Condição especial para início esta semana",
+    deadlineSub: "Para implantação completa e equipe treinada",
+  },
+  vendas: {
+    coverSub: "Uma estratégia focada em aumentar seu faturamento real — com método, consistência e resultado comprovado.",
+    introHeading: "Vender mais não é sorte. É método.",
+    introBody: `Muitos negócios têm bom produto, bom atendimento e estrutura adequada — mas as vendas não crescem como poderiam. Isso acontece porque falta uma estratégia clara de conversão e acompanhamento.\n\nEsta proposta vai mudar esse cenário com um método que funciona.`,
+    problemHeading: "Por que as vendas estacionam?",
+    problemBody: "Sem um processo de vendas definido, cada venda depende de talento individual ou acaso. Potenciais clientes saem sem comprar. Clientes que já compraram não voltam. E o faturamento fica preso num teto que parece impossível de superar.",
+    problemQuote: "\"Negócios com processo de vendas estruturado faturam em média 28% a mais do que os concorrentes sem metodologia definida.\"",
+    solutionHeading: "Um sistema de vendas que trabalha por você.",
+    solutionBody: `Vamos estruturar seu processo comercial de ponta a ponta: desde a captação até o fechamento e pós-venda. Com as ferramentas certas e abordagem ajustada para o seu negócio, as vendas passam a crescer de forma previsível.\n\nNão existe teto para um negócio com o método certo.`,
+    benefitsHeading: "Crescimento de verdade, não só no papel.",
+    benefits: [
+      { icon: "💰", title: "Mais faturamento", desc: "Aumento real nas vendas com método comprovado." },
+      { icon: "🎯", title: "Conversão maior", desc: "Mais clientes que entram, fecham de verdade." },
+      { icon: "🔁", title: "Recompra frequente", desc: "Estratégias que fazem o cliente voltar e indicar." },
+      { icon: "📈", title: "Crescimento previsível", desc: "Resultados consistentes mês após mês." },
+      { icon: "🤝", title: "Relacionamento forte", desc: "Conexão real com o cliente que gera lealdade." },
+      { icon: "📊", title: "Metas claras", desc: "Indicadores que mostram exatamente onde melhorar." },
+    ],
+    priceBadges: ["💰 ROI comprovado", "📈 Crescimento real", "🤝 Suporte direto"],
+    ctaHeading: `Seus resultados <em>começam agora.</em>`,
+    ctaText: "Cada mês sem uma estratégia de vendas estruturada é receita que fica na mesa. Com a aprovação desta proposta, colocamos em prática imediatamente tudo que precisa para seu negócio crescer.",
+    ctaUrgency: "⚡ Vagas limitadas — início garantido nesta semana",
+    deadlineSub: "Para estratégia implementada e ativa",
+  },
+  atendimento: {
+    coverSub: "Atendimento ágil, profissional e disponível 24 horas — sem contratar mais ninguém.",
+    introHeading: "Seu cliente não espera. Seu concorrente não descansa.",
+    introBody: `No mundo de hoje, velocidade no atendimento é vantagem competitiva. Um cliente que não recebe resposta rápida procura outra opção em minutos. E a chance de venda vai junto.\n\nEsta proposta resolve isso de forma definitiva, automatizando seu atendimento sem perder o toque humano.`,
+    problemHeading: "O custo invisível do atendimento lento.",
+    problemBody: "Mensagens sem resposta. Perguntas repetidas que consomem tempo. Clientes que desistem na espera. Cada atendimento atrasado é uma venda perdida — e uma experiência negativa que pode se transformar em comentário ruim.",
+    problemQuote: "\"78% dos consumidores compram da empresa que responde primeiro. Velocidade no atendimento supera até mesmo preço na decisão de compra.\"",
+    solutionHeading: "Atendimento inteligente que nunca para.",
+    solutionBody: `Implantamos um sistema de atendimento automatizado que responde instantaneamente, qualifica clientes, agenda horários e resolve dúvidas frequentes — 24 horas por dia, 7 dias por semana.\n\nVocê foca no que importa. O sistema cuida do resto.`,
+    benefitsHeading: "O que muda quando o atendimento é inteligente.",
+    benefits: [
+      { icon: "⚡", title: "Resposta instantânea", desc: "Clientes atendidos em segundos, a qualquer hora." },
+      { icon: "🤖", title: "Automação inteligente", desc: "Respostas automáticas que parecem humanas e convertem." },
+      { icon: "📅", title: "Agendamento automático", desc: "Horários marcados sem intervenção manual." },
+      { icon: "😊", title: "Experiência superior", desc: "Cliente satisfeito desde o primeiro contato." },
+      { icon: "⏱️", title: "Mais tempo livre", desc: "Elimina tarefas repetitivas da sua rotina." },
+      { icon: "📊", title: "Relatórios de atendimento", desc: "Visibilidade total do que os clientes perguntam." },
+    ],
+    priceBadges: ["🤖 Configuração completa", "⚡ Ativo 24/7", "📅 Agendamento incluso"],
+    ctaHeading: `Seu atendimento <em>funcionando hoje.</em>`,
+    ctaText: "Cada hora sem atendimento automatizado é uma oportunidade de venda que pode estar escapando. Com a aprovação desta proposta, configuramos tudo rapidamente e você já começa a sentir a diferença.",
+    ctaUrgency: "⚡ Ativação rápida — configuração em até 48h",
+    deadlineSub: "Para sistema ativo e atendendo seus clientes",
+  },
+  pacote: {
+    coverSub: "Uma solução completa, criada sob medida para as necessidades e objetivos específicos do seu negócio.",
+    introHeading: "Uma solução feita para você.",
+    introBody: `Negócios únicos merecem soluções únicas. Esta proposta foi montada especialmente levando em conta os seus objetivos, sua realidade e o resultado que você quer alcançar.\n\nNão é um pacote genérico. É uma estratégia personalizada.`,
+    problemHeading: "Soluções genéricas não resolvem problemas específicos.",
+    problemBody: "Muitos negócios investem em serviços que foram criados para todos — e por isso não funcionam perfeitamente para ninguém. O que você precisa é de uma abordagem que respeite as particularidades do seu mercado, do seu cliente e da sua operação.",
+    problemQuote: "\"Cada negócio tem uma equação única de crescimento. Encontrar a combinação certa de ações é o que separa resultados mediocres de transformações reais.\"",
+    solutionHeading: "Sua solução, do jeito que deve ser.",
+    solutionBody: `Este pacote reúne as ações mais estratégicas para o seu momento atual, com foco total nos resultados que importam para você.\n\nTrabalhamos de forma integrada, garantindo que cada parte do projeto potencialize a outra. O resultado é maior que a soma das partes.`,
+    benefitsHeading: "O que este pacote vai entregar para você.",
+    benefits: [
+      { icon: "🎁", title: "Solução completa", desc: "Tudo que você precisa em um único pacote integrado." },
+      { icon: "🎯", title: "Foco no resultado", desc: "Cada ação pensada para gerar retorno real." },
+      { icon: "🤝", title: "Parceria de verdade", desc: "Trabalhamos como parte do seu time." },
+      { icon: "⚡", title: "Execução rápida", desc: "Implantação ágil para resultados mais rápidos." },
+      { icon: "📊", title: "Acompanhamento", desc: "Relatórios e reuniões para alinhar e evoluir." },
+      { icon: "🔒", title: "Compromisso total", desc: "Entregamos o que foi prometido, sempre." },
+    ],
+    priceBadges: ["🎁 Pacote completo", "🤝 Dedicação total", "📊 Resultados medidos"],
+    ctaHeading: `A transformação que <em>você merece.</em>`,
+    ctaText: "Esta proposta foi montada pensando especificamente em você e no seu negócio. Com a aprovação, iniciamos o trabalho imediatamente, com toda a dedicação que seu projeto merece.",
+    ctaUrgency: "⚡ Proposta exclusiva — disponível por tempo limitado",
+    deadlineSub: "Para projeto completo entregue e funcionando",
+  }
+};
+
+/* ═════════════════════════════════════════════════
+   ESTADO
+════════════════════════════════════════════════ */
+let quickMode = false;
+let proposalGenerated = false;
+
+/* ═════════════════════════════════════════════════
+   MODO RÁPIDO
+════════════════════════════════════════════════ */
+function toggleQuickMode() {
+  quickMode = !quickMode;
+  document.getElementById('quickToggle').classList.toggle('active', quickMode);
+  document.getElementById('extraField').style.display  = quickMode ? 'none' : '';
+  document.getElementById('validityField').style.display = quickMode ? 'none' : '';
+}
+
+/* ═════════════════════════════════════════════════
+   FORMATO DE PREÇO
+════════════════════════════════════════════════ */
+function formatPrice(input) {
+  let v = input.value.replace(/\D/g, '');
+  if (!v) { input.value = ''; return; }
+  v = (parseInt(v) / 100).toFixed(2);
+  input.value = parseFloat(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+}
+
+function getRawPrice() {
+  const v = document.getElementById('fPrice').value.replace(/\./g, '').replace(',', '.');
+  return parseFloat(v) || 0;
+}
+
+function displayPrice(raw) {
+  return 'R$ ' + raw.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/* ═════════════════════════════════════════════════
+   UTILITÁRIO: setar texto editável
+════════════════════════════════════════════════ */
+function setEditable(id, html) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = html;
+  el.setAttribute('contenteditable', 'true');
+}
+
+function setText(id, text) {
+  // Converte \n em parágrafos
+  const html = text.split('\n').filter(l => l.trim()).map(l => `<p>${l}</p>`).join('');
+  setEditable(id, html);
+}
+
+/* ═════════════════════════════════════════════════
+   GERAR PROPOSTA
+════════════════════════════════════════════════ */
+function generateProposal() {
+  // Validação mínima
+  const sender  = document.getElementById('fSender').value.trim();
+  const client  = document.getElementById('fClient').value.trim();
+  const company = document.getElementById('fCompany').value.trim();
+  const service = document.getElementById('fService').value;
+  const price   = getRawPrice();
+
+  if (!sender)  { showToast('⚠️ Informe seu nome ou empresa'); shakeField('fSender'); return; }
+  if (!client)  { showToast('⚠️ Informe o nome do cliente'); shakeField('fClient'); return; }
+  if (!company) { showToast('⚠️ Informe a empresa do cliente'); shakeField('fCompany'); return; }
+  if (!service) { showToast('⚠️ Selecione o tipo de serviço'); shakeField('fService'); return; }
+  if (!price)   { showToast('⚠️ Informe o valor da proposta'); shakeField('fPrice'); return; }
+
+  // Loading
+  showLoading();
+
+  setTimeout(() => {
+    buildProposal(sender, client, company, service, price);
+    hideLoading();
+    saveToStorage();
+  }, 1400);
+}
+
+function buildProposal(sender, client, company, service, price) {
+  const C = CONTENT[service];
+  const deadline  = document.getElementById('fDeadline').value.trim();
+  const diferentials = document.getElementById('fDiferentials').value.trim();
+  const validity  = quickMode ? '7 dias' : (document.getElementById('fValidity').value.trim() || '7 dias');
+  const today     = new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+  const senderInitial = sender.charAt(0).toUpperCase();
+
+  /* ---- CAPA ---- */
+  setEditable('coverHeadline', `Proposta para<br/><em>${company}</em>`);
+  setEditable('coverSub', C.coverSub);
+
+  document.getElementById('coverMeta').innerHTML = `
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Cliente</div>
+      <div class="cover-meta-value">${client}</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Empresa</div>
+      <div class="cover-meta-value">${company}</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Data</div>
+      <div class="cover-meta-value">${today}</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Validade</div>
+      <div class="cover-meta-value">${validity}</div>
+    </div>
+  `;
+
+  document.getElementById('coverSender').innerHTML = `
+    <div class="sender-avatar">${senderInitial}</div>
+    <div class="sender-info">
+      <div class="sender-label">Proposta elaborada por</div>
+      <div class="sender-name">${sender}</div>
+    </div>
+  `;
+
+  /* ---- INTRO ---- */
+  setEditable('introHeading', C.introHeading);
+  setText('introBody', C.introBody);
+
+  /* ---- PROBLEMA ---- */
+  setEditable('problemHeading', C.problemHeading);
+  setText('problemBody', C.problemBody);
+  document.getElementById('problemQuote').innerHTML = `<p>${C.problemQuote}</p>`;
+
+  /* ---- SOLUÇÃO ---- */
+  setEditable('solutionHeading', C.solutionHeading);
+  setText('solutionBody', C.solutionBody);
+
+  /* ---- BENEFÍCIOS ---- */
+  setEditable('benefitsHeading', C.benefitsHeading);
+  document.getElementById('benefitsGrid').innerHTML = C.benefits.map(b => `
+    <div class="benefit-item">
+      <div class="benefit-icon">${b.icon}</div>
+      <div class="benefit-text">
+        <div class="benefit-title">${b.title}</div>
+        <div class="benefit-desc">${b.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  /* ---- PREÇO ---- */
+  setEditable('priceDisplay', displayPrice(price));
+  setEditable('priceNote', `Proposta válida por ${validity} · Condições especiais para aprovação rápida`);
+  document.getElementById('priceBadges').innerHTML = C.priceBadges.map(b => `
+    <div class="price-badge"><span class="price-badge-icon">${b.slice(0,2)}</span>${b.slice(2)}</div>
+  `).join('');
+
+  /* ---- PRAZO ---- */
+  if (deadline) {
+    setEditable('deadlineDisplay', deadline);
+    setEditable('deadlineSub', C.deadlineSub);
+    document.getElementById('secDeadline').style.display = '';
+  } else {
+    document.getElementById('secDeadline').style.display = 'none';
+  }
+
+  /* ---- DIFERENCIAIS ---- */
+  if (diferentials && !quickMode) {
+    const items = diferentials.split('\n').filter(l => l.trim());
+    const html = items.map(i => `<p>✅ ${i.trim()}</p>`).join('');
+    document.getElementById('extrasBody').innerHTML = html;
+    document.getElementById('secExtras').style.display = '';
+  } else {
+    document.getElementById('secExtras').style.display = 'none';
+  }
+
+  /* ---- CTA ---- */
+  setEditable('ctaHeading', C.ctaHeading);
+  setEditable('ctaText', C.ctaText);
+  setEditable('ctaUrgency', C.ctaUrgency);
+
+  /* ---- FOOTER ---- */
+  document.getElementById('validityText').textContent = `Válida por ${validity} a partir do envio`;
+
+  /* ---- EXIBIR ---- */
+  document.getElementById('emptyState').style.display = 'none';
+  const doc = document.getElementById('proposalDoc');
+  doc.style.display = 'block';
+  // Re-anima
+  doc.classList.remove('propIn');
+  void doc.offsetWidth;
+  doc.style.animation = 'none';
+  setTimeout(() => { doc.style.animation = ''; doc.classList.add('propIn'); }, 10);
+
+  document.getElementById('previewActions').style.display = 'flex';
+  proposalGenerated = true;
+
+  showToast('🎉 Proposta gerada com sucesso! Clique em qualquer texto para editar.');
+
+  // Scroll para proposta no mobile
+  if (window.innerWidth < 900) {
+    document.getElementById('proposalDoc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* ═════════════════════════════════════════════════
+   SHAKE EM CAMPO COM ERRO
+════════════════════════════════════════════════ */
+function shakeField(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.borderColor = 'var(--red)';
+  el.style.boxShadow   = '0 0 0 3px rgba(192,57,43,.15)';
+  el.animate([
+    { transform: 'translateX(0)' },
+    { transform: 'translateX(-6px)' },
+    { transform: 'translateX(6px)' },
+    { transform: 'translateX(-4px)' },
+    { transform: 'translateX(0)' }
+  ], { duration: 350, easing: 'ease' });
+  setTimeout(() => {
+    el.style.borderColor = '';
+    el.style.boxShadow   = '';
+  }, 1800);
+}
+
+/* ═════════════════════════════════════════════════
+   COPIAR PROPOSTA (TEXTO PLANO)
+════════════════════════════════════════════════ */
+function copyProposal() {
+  if (!proposalGenerated) { showToast('⚠️ Gere a proposta primeiro'); return; }
+
+  const sender  = document.getElementById('fSender').value.trim();
+  const client  = document.getElementById('fClient').value.trim();
+  const company = document.getElementById('fCompany').value.trim();
+  const service = document.getElementById('fService');
+  const price   = getRawPrice();
+  const deadline = document.getElementById('fDeadline').value.trim();
+  const validity = quickMode ? '7 dias' : (document.getElementById('fValidity').value.trim() || '7 dias');
+  const diferentials = document.getElementById('fDiferentials').value.trim();
+  const serviceLabel = service.options[service.selectedIndex]?.text || '';
+  const C = CONTENT[document.getElementById('fService').value] || {};
+  const today = new Date().toLocaleDateString('pt-BR');
+
+  const text = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✦ PROPOSTA COMERCIAL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Para: ${client} — ${company}
+Serviço: ${serviceLabel.replace(/^.{2}\s/,'')}
+Data: ${today} | Validade: ${validity}
+Elaborado por: ${sender}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 SOBRE ESTA PROPOSTA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${C.introBody || ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎯 O QUE VAMOS RESOLVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${C.problemBody || ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ BENEFÍCIOS INCLUSOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${(C.benefits || []).map(b => `• ${b.title}: ${b.desc}`).join('\n')}
+
+${diferentials ? `\n📦 TUDO INCLUSO:\n${diferentials.split('\n').map(l => `• ${l.trim()}`).join('\n')}` : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💎 INVESTIMENTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Valor total: ${displayPrice(price)}
+${deadline ? `Prazo de entrega: ${deadline}` : ''}
+Validade desta proposta: ${validity}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🚀 PRÓXIMOS PASSOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Aprovação desta proposta
+2. Pagamento inicial (50%)
+3. Início imediato do projeto
+
+${C.ctaText || ''}
+
+Qualquer dúvida, estou à disposição! 🤝
+${sender}
+  `.trim();
+
+  navigator.clipboard.writeText(text)
+    .then(() => showToast('📋 Proposta copiada para a área de transferência!'))
+    .catch(() => showToast('⚠️ Use Ctrl+A no documento e copie manualmente'));
+}
+
+/* ═════════════════════════════════════════════════
+   EXPORTAR PDF
+════════════════════════════════════════════════ */
+function exportPDF() {
+  if (!proposalGenerated) { showToast('⚠️ Gere a proposta primeiro'); return; }
+  showToast('🖨️ Preparando impressão / PDF…');
+  setTimeout(() => window.print(), 700);
+}
+
+/* ═════════════════════════════════════════════════
+   RESET
+════════════════════════════════════════════════ */
+function resetAll() {
+  if (!confirm('Limpar todos os dados e começar do zero?')) return;
+  ['fSender','fClient','fCompany','fDeadline','fDiferentials','fPrice'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('fService').value   = '';
+  document.getElementById('fValidity').value  = '7 dias';
+  document.getElementById('emptyState').style.display  = '';
+  document.getElementById('proposalDoc').style.display = 'none';
+  document.getElementById('previewActions').style.display = 'none';
+  proposalGenerated = false;
+  localStorage.removeItem('proposalpro_data');
+  showToast('↺ Tudo limpo! Pronto para nova proposta.');
+}
+
+/* ═════════════════════════════════════════════════
+   LOCALSTORAGE — PERSISTÊNCIA
+════════════════════════════════════════════════ */
+function saveToStorage() {
+  const data = {
+    sender:       document.getElementById('fSender').value,
+    client:       document.getElementById('fClient').value,
+    company:      document.getElementById('fCompany').value,
+    service:      document.getElementById('fService').value,
+    price:        document.getElementById('fPrice').value,
+    deadline:     document.getElementById('fDeadline').value,
+    diferentials: document.getElementById('fDiferentials').value,
+    validity:     document.getElementById('fValidity').value,
+    quick:        quickMode,
+  };
+  localStorage.setItem('proposalpro_data', JSON.stringify(data));
+}
+
+function restoreFromStorage() {
+  try {
+    const raw = localStorage.getItem('proposalpro_data');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.sender)       document.getElementById('fSender').value       = d.sender;
+    if (d.client)       document.getElementById('fClient').value       = d.client;
+    if (d.company)      document.getElementById('fCompany').value      = d.company;
+    if (d.service)      document.getElementById('fService').value      = d.service;
+    if (d.price)        document.getElementById('fPrice').value        = d.price;
+    if (d.deadline)     document.getElementById('fDeadline').value     = d.deadline;
+    if (d.diferentials) document.getElementById('fDiferentials').value = d.diferentials;
+    if (d.validity)     document.getElementById('fValidity').value     = d.validity;
+    if (d.quick) toggleQuickMode();
+
+    // Se tinha dados, auto-gera
+    if (d.sender && d.client && d.company && d.service && d.price) {
+      setTimeout(() => {
+        buildProposal(d.sender, d.client, d.company, d.service,
+          parseFloat(d.price.replace(/\./g,'').replace(',','.')) || 0);
+      }, 300);
+    }
+  } catch(e) { /* silencia erros de parse */ }
+}
+
+/* ═════════════════════════════════════════════════
+   LOADING
+════════════════════════════════════════════════ */
+function showLoading() {
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+/* ═════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ═════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', restoreFromStorage);
+</script>
+
+</body>
+</html>
